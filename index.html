@@ -223,16 +223,6 @@
             100% { opacity: 0; }
         }
 
-        .pin-wx {
-            font-family: 'Caveat', cursive;
-            font-weight: 700;
-            font-size: 1.1rem;
-            line-height: 1;
-            color: var(--title);
-            opacity: 0.85;
-            margin: -0.15rem 0 0.45rem;
-            min-height: 1.1rem;
-        }
 
         .pin-greet {
             font-family: 'Caveat', cursive;
@@ -1207,7 +1197,6 @@
                 <path transform="translate(20 37)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fffaf7"/>
             </svg>
             <div class="pin-greet" id="pin-greet"></div>
-            <div class="pin-wx" id="pin-wx"></div>
             <div class="pin-title">Ввиди кодик</div>
             <div class="pin-boxes" id="pin-boxes"></div>
             <div class="pin-hint" id="pin-hint">Какая та дата связанная с нами, бебебе</div>
@@ -1653,7 +1642,6 @@
             var skyFog = document.getElementById('sky-fog');
             var skyFlash = document.getElementById('sky-flash');
             var pinGreet = document.getElementById('pin-greet');
-            var pinWx = document.getElementById('pin-wx');
 
             /* Mykolaiv: time zone, sunrise/sunset and weather */
             var TZ = null;
@@ -1704,7 +1692,6 @@
                 return 'translate(' + x + 'vw,' + y + 'vh)';
             }
 
-            function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
             function paintSky(realH) {
                 var h = solar(realH);
@@ -1737,33 +1724,6 @@
                 var gr = GREETS[GREETS.length - 1][1];
                 for (var q = 0; q < GREETS.length; q++) if (realH >= GREETS[q][0]) gr = GREETS[q][1];
                 if (pinGreet.textContent !== gr) pinGreet.textContent = gr;
-
-                lineNight = n > 0.5;
-                paintLine();
-            }
-
-            var lineNight = false;
-
-            function paintLine() {
-                var realH = skyTest ? +skyTest[1] : hourNow(0);
-                var kind = wxKind(WX.code);
-                var line = 'в Николаеве ' + pad2(Math.floor(realH)) + ':' + pad2(Math.floor((realH % 1) * 60 + 1e-6));
-                if (WX.temp !== null) {
-                    var tp = WX.temp > 0 ? '+' + WX.temp : '' + WX.temp;
-                    var night = lineNight;
-                    var word = {
-                        clear: night ? 'ясна, звёздачки ✨' : 'сонечька ☀️',
-                        few: 'чутка облачька ⛅',
-                        overcast: 'пасмурна ☁️',
-                        fog: 'туман 🌫️',
-                        drizzle: 'марасит дождик 🌦️',
-                        rain: 'дождик ☔',
-                        snow: 'снежок ❄️',
-                        storm: 'гроза ⛈️'
-                    }[kind];
-                    line += ', ' + tp + '°' + (word ? ', ' + word : '');
-                }
-                if (pinWx.textContent !== line) pinWx.textContent = line;
             }
 
             var skyStars = document.getElementById('sky-stars');
@@ -1887,7 +1847,6 @@
             });
             wxLoad();
             var skyTimer = setInterval(function () { paintSky(skyNow(1)); }, 60000);
-            var lineTimer = setInterval(paintLine, 5000);
             var wxTimer = setInterval(wxLoad, 15 * 60000);
 
             function enter() {
@@ -1895,7 +1854,6 @@
                 pinScreen.classList.add('unlocked');
                 clearInterval(skyTimer);
                 clearInterval(wxTimer);
-                clearInterval(lineTimer);
                 clearTimeout(flashTimer);
                 setTimeout(function () { skyWx.innerHTML = ''; }, 950);
                 setTimeout(function () { pinScreen.style.display = 'none'; }, 950);
