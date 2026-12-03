@@ -584,6 +584,41 @@
             margin-bottom: 0.4rem;
         }
 
+        .hug-card { text-align: center; padding: 1.2rem 1rem 1.1rem; }
+        .hug-sub { min-height: 1.4em; font-weight: 700; font-size: 0.95rem; color: #8a3a52; }
+        .hug-sub.pop { animation: pop 0.35s ease; }
+        .hug-zone { position: relative; width: 190px; height: 190px; margin: 0.5rem auto 0.2rem; display: flex; align-items: center; justify-content: center; }
+        .hug-zone .burst { top: 50%; z-index: 3; }
+        .hug-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+        .hug-ring circle { fill: none; stroke-width: 8; }
+        .hug-ring .bg { stroke: #ffe1ea; }
+        .hug-ring .fg { stroke: var(--rose); stroke-linecap: round; stroke-dasharray: 553; stroke-dashoffset: 553; transition: stroke-dashoffset 0.4s ease; }
+        .hug-ring.live .fg { transition: none; }
+        .hug-heart {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 0;
+            background: none;
+            padding: 0;
+            width: 112px;
+            height: 112px;
+            color: #e0517a;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            will-change: transform;
+            transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+        }
+        .hug-heart.holding { transition: none; }
+        .hug-heart svg { display: block; width: 100%; height: 100%; overflow: visible; animation: hugBeat 1.4s ease-in-out infinite; }
+        .hug-heart.holding svg { animation-duration: 0.42s; }
+        .hug-heart.sent svg { animation: hugSent 0.7s ease-out; }
+        @keyframes hugBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.08); } 30% { transform: scale(0.98); } 45% { transform: scale(1.05); } }
+        @keyframes hugSent { 0% { transform: scale(1.25); } 40% { transform: scale(0.85); } 100% { transform: scale(1); } }
+        .hug-count { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.15rem; color: var(--rose-dark); min-height: 1.2em; }
+
         .tap-card { text-align: center; padding: 1.3rem 1rem 1.2rem; }
 
         .tap-phrase {
@@ -1253,6 +1288,15 @@
                     <img class="sticker" src="stickers/gift.webp" alt="" aria-hidden="true" style="bottom:-24px;right:-8px;width:72px;--r:-8deg">
                     <h3>Превет, люпимасть</h3>
                     <p>если ты эта читаеш, значит ты угадала кодик. умничька. этат сайт я сделал тока для тибя, патыкай фкладачки внизу, там многа всиво</p>
+                </div>
+                <div class="card hug-card">
+                    <h3>Абнимашка 🤗</h3>
+                    <div class="hug-sub" id="hug-sub">зажми сердечко пальчикам и дяржы</div>
+                    <div class="hug-zone" id="hug-zone">
+                        <svg class="hug-ring" id="hug-ring" viewBox="0 0 190 190" aria-hidden="true"><circle class="bg" cx="95" cy="95" r="88"/><circle class="fg" id="hug-fg" cx="95" cy="95" r="88"/></svg>
+                        <button class="hug-heart" id="hug-heart" type="button" aria-label="абнимашка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor" stroke="#5a1f2e" stroke-width="1.1" stroke-linejoin="round"/></svg></button>
+                    </div>
+                    <div class="hug-count" id="hug-count"></div>
                 </div>
                 <div class="card tap-card has-sticker"><img class="sticker" src="stickers/noodles.webp" alt="" aria-hidden="true" style="top:-30px;left:-8px;width:70px;--r:-10deg;animation-delay:-1.2s">
                     <div class="tap-phrase" id="tap-phrase">тыкни на кнопачку</div>
@@ -2079,6 +2123,135 @@
                 pzN = +b.getAttribute('data-n');
                 if (pzUrl) pzBuild();
             });
+
+            var hugHeart = document.getElementById('hug-heart');
+            var hugRing = document.getElementById('hug-ring');
+            var hugFg = document.getElementById('hug-fg');
+            var hugSub = document.getElementById('hug-sub');
+            var hugCount = document.getElementById('hug-count');
+            var HUG_MS = 2200, HUG_MIN = 0.35, RING = 553;
+            var hugStart = 0, hugRaf = 0, hugP = 0, hugOsc = null, hugGain = null, hugBuzzAt = 0, hugFullDone = false;
+            var hugTotal = 0;
+            try { hugTotal = +(localStorage.getItem('hugs') || 0); } catch (err) {}
+
+            function hugShowCount() { hugCount.textContent = hugTotal ? 'фсиво абнимашек: ' + hugTotal + ' 💞' : ''; }
+            hugShowCount();
+
+            function hugBuzz(ms) {
+                if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) {} return; }
+                try {
+                    var lb = document.createElement('label');
+                    lb.setAttribute('aria-hidden', 'true');
+                    lb.style.display = 'none';
+                    var inp = document.createElement('input');
+                    inp.type = 'checkbox';
+                    inp.setAttribute('switch', '');
+                    lb.appendChild(inp);
+                    document.head.appendChild(lb);
+                    lb.click();
+                    document.head.removeChild(lb);
+                } catch (err) {}
+            }
+
+            function hugSoundStart() {
+                var c = ac();
+                if (!c) return;
+                var t = c.currentTime;
+                hugOsc = c.createOscillator();
+                hugGain = c.createGain();
+                hugOsc.type = 'sine';
+                hugOsc.frequency.setValueAtTime(300, t);
+                hugOsc.frequency.exponentialRampToValueAtTime(720, t + HUG_MS / 1000);
+                hugGain.gain.setValueAtTime(0.0001, t);
+                hugGain.gain.exponentialRampToValueAtTime(0.07, t + 0.15);
+                hugOsc.connect(hugGain);
+                hugGain.connect(c.destination);
+                hugOsc.start(t);
+            }
+
+            function hugSoundStop() {
+                if (!hugOsc) return;
+                var c = ac();
+                var t = c.currentTime;
+                try {
+                    hugGain.gain.cancelScheduledValues(t);
+                    hugGain.gain.setValueAtTime(Math.max(0.0001, hugGain.gain.value), t);
+                    hugGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+                    hugOsc.stop(t + 0.15);
+                } catch (err) {}
+                hugOsc = null;
+                hugGain = null;
+            }
+
+            function hugFrame(now) {
+                hugP = Math.min(1, (now - hugStart) / HUG_MS);
+                var e = 1 - Math.pow(1 - hugP, 2);
+                var jx = 0, jy = 0;
+                if (hugP > 0.7) { var j = (hugP - 0.7) * 9; jx = (Math.random() - 0.5) * j; jy = (Math.random() - 0.5) * j; }
+                hugHeart.style.transform = 'translate(' + jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px) scale(' + (1 + e * 0.6).toFixed(3) + ')';
+                hugFg.style.strokeDashoffset = (RING * (1 - hugP)).toFixed(1);
+                if (now >= hugBuzzAt) {
+                    hugBuzz(Math.round(12 + hugP * 28));
+                    hugBuzzAt = now + (navigator.vibrate ? 170 - hugP * 90 : 260 - hugP * 120);
+                }
+                if (hugP >= 1 && !hugFullDone) {
+                    hugFullDone = true;
+                    hugSub.textContent = 'типерь атпускай 💗';
+                    replay(hugSub, 'pop');
+                }
+                hugRaf = requestAnimationFrame(hugFrame);
+            }
+
+            function hugDown(e) {
+                if (hugStart) return;
+                if (e && e.pointerId !== undefined && hugHeart.setPointerCapture) { try { hugHeart.setPointerCapture(e.pointerId); } catch (err) {} }
+                hugStart = performance.now();
+                hugBuzzAt = 0;
+                hugFullDone = false;
+                hugHeart.classList.remove('sent');
+                hugHeart.classList.add('holding');
+                hugRing.classList.add('live');
+                hugSub.textContent = 'дяржы, дяржы...';
+                hugSoundStart();
+                hugRaf = requestAnimationFrame(hugFrame);
+            }
+
+            function hugUp() {
+                if (!hugStart) return;
+                cancelAnimationFrame(hugRaf);
+                hugP = Math.min(1, (performance.now() - hugStart) / HUG_MS);
+                hugStart = 0;
+                hugSoundStop();
+                hugHeart.classList.remove('holding');
+                hugRing.classList.remove('live');
+                hugHeart.style.transform = '';
+                hugFg.style.strokeDashoffset = RING;
+                if (hugP >= HUG_MIN) {
+                    hugBuzz(40);
+                    hugHeart.classList.remove('sent');
+                    void hugHeart.offsetWidth;
+                    hugHeart.classList.add('sent');
+                    seq([660, 880, 1047, 1319], 0.07, 0.3, 'sine', 0.1);
+                    burstHearts(document.getElementById('hug-zone'));
+                    hugSub.textContent = 'абнимашка атправлена 🤗';
+                    hugTotal++;
+                    try { localStorage.setItem('hugs', hugTotal); } catch (err) {}
+                    hugShowCount();
+                } else {
+                    tone(330, 0.16, 'sine', 0.08, 0, 240);
+                    hugSub.textContent = 'дяржы падольше 🥺';
+                }
+                replay(hugSub, 'pop');
+                hugP = 0;
+            }
+
+            hugHeart.addEventListener('pointerdown', hugDown);
+            hugHeart.addEventListener('pointerup', hugUp);
+            hugHeart.addEventListener('pointercancel', hugUp);
+            hugHeart.addEventListener('lostpointercapture', hugUp);
+            hugHeart.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+            hugHeart.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hugDown(null); } });
+            hugHeart.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') hugUp(); });
 
             var PHRASES = ["ты сиводня самая красивая", "я па тибе ужэ скучаю", "абнимашка атправлена", "ни забудь пакушать, мая люпимасть", "ты лутшэ всех, правда правда", "я тибя ооочень сильна люплю", "цмок в щочку", "ищьо адна абнимашка, тибе многа нада", "ты мая самая любимая", "улыбнись, тибе очень идёт", "я думаю пра тибя прям щас", "хочу гулять с табой, пашли гулять", "ты самая милая на свети", "ни грусти, я рядом всигда", "тыкнула ищьо раз, значит тоже миня люпиш"];
             var tapPhrase = document.getElementById('tap-phrase');
