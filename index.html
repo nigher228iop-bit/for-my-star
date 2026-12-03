@@ -1477,7 +1477,7 @@
             function showPhoto(i) {
                 lbIndex = (i + photoEls.length) % photoEls.length;
                 var el = photoEls[lbIndex];
-                lbImg.src = el.querySelector('img').getAttribute('src');
+                lbImg.src = el.querySelector('img:not(.sticker)').getAttribute('src');
                 lbCap.textContent = el.querySelector('span').textContent;
                 lbCount.textContent = (lbIndex + 1) + ' / ' + photoEls.length;
             }
@@ -1516,7 +1516,7 @@
 
             var PZ = [];
             for (var q = 0; q < photoEls.length; q++) {
-                var qImg = photoEls[q].querySelector('img');
+                var qImg = photoEls[q].querySelector('img:not(.sticker)');
                 PZ.push({ src: qImg.getAttribute('src'), pos: qImg.style.objectPosition || '50% 50%', cap: photoEls[q].querySelector('span').textContent });
             }
             var pzBoard = document.getElementById('pz-board');
