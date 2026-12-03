@@ -584,6 +584,41 @@
             margin-bottom: 0.4rem;
         }
 
+        .tm-fly { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .page[data-page="timer"] > .card, .page[data-page="timer"] > .sticker-row, .page[data-page="timer"] > .page-title, .page[data-page="timer"] > .page-sub { position: relative; z-index: 1; }
+        .fly-phrase {
+            position: absolute;
+            top: 100%;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            color: #c9486a;
+            white-space: nowrap;
+            opacity: 0;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+            will-change: transform, opacity;
+            animation: flyUp linear forwards;
+        }
+        @keyframes flyUp {
+            0% { transform: translate(0, 0) rotate(var(--r)); opacity: 0; }
+            12% { opacity: var(--o); }
+            50% { transform: translate(var(--sx), -60vh) rotate(calc(var(--r) * -1)); }
+            88% { opacity: var(--o); }
+            100% { transform: translate(0, -122vh) rotate(var(--r)); opacity: 0; }
+        }
+        .tm-card { text-align: center; padding: 1.1rem 0.8rem 1rem; }
+        .tm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .tm-cell { background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 rgba(90, 31, 46, 0.2); padding: 0.6rem 0.2rem 0.45rem; }
+        .tm-cell.big { background: linear-gradient(180deg, #fff4f7, #ffe1ea); }
+        .tm-num { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1; color: #b8203f; font-variant-numeric: tabular-nums; }
+        .tm-lbl { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.05rem; line-height: 1.05; color: #8a3a52; margin-top: 0.2rem; }
+        .tm-ms { margin-top: 8px; }
+        .tm-ms .tm-num { font-size: 2.4rem; letter-spacing: 2px; }
+        .tm-heart { width: 46px; height: 46px; margin: 0 auto 0.4rem; color: #e0517a; animation: hugBeat 1.2s ease-in-out infinite; }
+        .tm-heart svg { width: 100%; height: 100%; display: block; }
+        .tm-total { font-weight: 700; font-size: 0.95rem; color: var(--ink); line-height: 1.55; }
+        .tm-total b { color: var(--rose-dark); font-variant-numeric: tabular-nums; }
+        .tm-next { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.25rem; color: var(--rose-dark); margin-top: 0.3rem; }
+
         .hug-card { text-align: center; padding: 1.2rem 1rem 1.1rem; }
         .hug-sub { min-height: 1.4em; font-weight: 700; font-size: 0.95rem; color: #8a3a52; }
         .hug-sub.pop { animation: pop 0.35s ease; }
@@ -1087,7 +1122,7 @@
             margin: 0 auto;
             z-index: 20;
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(7, 1fr);
             gap: 2px;
             padding: 6px;
             background: #fffaf7;
@@ -1109,13 +1144,13 @@
             gap: 3px;
             font-family: 'Comfortaa', sans-serif;
             font-weight: 700;
-            font-size: 0.56rem;
+            font-size: 0.5rem;
             color: #9a5a6a;
             cursor: pointer;
             transition: background 0.2s, color 0.2s;
         }
 
-        .tab svg { width: 22px; height: 22px; }
+        .tab svg { width: 21px; height: 21px; }
 
         .tab.active {
             background: linear-gradient(180deg, #e46b84, var(--rose-dark));
@@ -1304,6 +1339,29 @@
                 </div>
             </section>
 
+            <section class="page" data-page="timer">
+                <div class="tm-fly" id="tm-fly" aria-hidden="true"></div>
+                <div class="page-title">Мы вместе ужэ 💞</div>
+                <p class="page-sub">с 19.09.2026, с 22:30, и каждую секундачку больше</p>
+                <div class="card tm-card">
+                    <div class="tm-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor" stroke="#5a1f2e" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
+                    <div class="tm-grid">
+                        <div class="tm-cell big"><div class="tm-num" id="tm-y">0</div><div class="tm-lbl" id="tm-y-l"></div></div>
+                        <div class="tm-cell big"><div class="tm-num" id="tm-mo">0</div><div class="tm-lbl" id="tm-mo-l"></div></div>
+                        <div class="tm-cell big"><div class="tm-num" id="tm-d">0</div><div class="tm-lbl" id="tm-d-l"></div></div>
+                        <div class="tm-cell"><div class="tm-num" id="tm-h">0</div><div class="tm-lbl" id="tm-h-l"></div></div>
+                        <div class="tm-cell"><div class="tm-num" id="tm-mi">0</div><div class="tm-lbl" id="tm-mi-l"></div></div>
+                        <div class="tm-cell"><div class="tm-num" id="tm-s">0</div><div class="tm-lbl" id="tm-s-l"></div></div>
+                    </div>
+                    <div class="tm-cell tm-ms"><div class="tm-num" id="tm-ms">000</div><div class="tm-lbl">милисекундачек</div></div>
+                </div>
+                <div class="card tm-card">
+                    <div class="tm-total">эта фсиво <b id="tm-td">0</b> денёчков<br>или <b id="tm-th">0</b> часиков<br>или <b id="tm-tm">0</b> минуточек</div>
+                    <div class="tm-next" id="tm-next"></div>
+                </div>
+                <div class="sticker-row"><img class="sticker" src="stickers/cupcake.webp" alt="" aria-hidden="true" style="--r:-5deg" loading="lazy"></div>
+            </section>
+
             <section class="page" data-page="photos">
                 <div class="page-title">Нашы фотачки 📸</div>
                 <p class="page-sub">тыкни на фотачьку штобы увиличить</p>
@@ -1407,6 +1465,7 @@
 
         <nav class="tabbar" id="tabbar">
             <button class="tab active" data-tab="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg><span>Главнае</span></button>
+            <button class="tab" data-tab="timer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/></svg><span>Таймер</span></button>
             <button class="tab" data-tab="photos" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Фотачки</span></button>
             <button class="tab" data-tab="puzzle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 5V4a2 2 0 0 1 4 0v1h4a1 1 0 0 1 1 1v4h-1a2 2 0 0 0 0 4h1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 0 0-4 0v1H6a1 1 0 0 1-1-1v-4h1a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1z"/></svg><span>Пазлики</span></button>
             <button class="tab" data-tab="letter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Писмо</span></button>
@@ -1918,6 +1977,7 @@
                 for (var j = 0; j < pageEls.length; j++) pageEls[j].classList.toggle('active', pageEls[j].getAttribute('data-page') === name);
                 pagesEl.scrollTop = 0;
                 if (name === 'puzzle') pzEnsure();
+                tmSync();
             });
 
             var envelope = document.getElementById('envelope');
@@ -2123,6 +2183,126 @@
                 pzN = +b.getAttribute('data-n');
                 if (pzUrl) pzBuild();
             });
+
+            /* together timer: since 19.09.2026 22:30 Kyiv time */
+            var TM_TZ = null;
+            ['Europe/Kyiv', 'Europe/Kiev'].forEach(function (z) {
+                if (TM_TZ) return;
+                try { new Intl.DateTimeFormat('en-GB', { timeZone: z }).format(new Date()); TM_TZ = z; } catch (err) {}
+            });
+            var tmFmt = TM_TZ ? new Intl.DateTimeFormat('en-GB', { timeZone: TM_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) : null;
+
+            function kyivOffset(ms) {
+                if (!tmFmt) return 2 * 3600000;
+                var parts = tmFmt.formatToParts(new Date(ms)), o = {};
+                for (var i = 0; i < parts.length; i++) o[parts[i].type] = +parts[i].value;
+                return Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second) - Math.floor(ms / 1000) * 1000;
+            }
+
+            function kyivWall(y, mo, d, h, mi) {
+                var wall = Date.UTC(y, mo, d, h, mi);
+                var t = wall - kyivOffset(wall - 3 * 3600000);
+                return wall - kyivOffset(t);
+            }
+
+            function tmAnniv(m) { return kyivWall(2026, 8 + m, 19, 22, 30); }
+            var TM_START = tmAnniv(0);
+
+            function plural(n, a, b, c) {
+                var n10 = n % 10, n100 = n % 100;
+                if (n10 === 1 && n100 !== 11) return a;
+                if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return b;
+                return c;
+            }
+
+            var TM_LBL = {
+                y: ['годик', 'годика', 'годиков'],
+                mo: ['месяц', 'месяца', 'месяцев'],
+                d: ['денёчик', 'денёчка', 'денёчков'],
+                h: ['часик', 'часика', 'часиков'],
+                mi: ['минутка', 'минутки', 'минуточек'],
+                s: ['секундачка', 'секундачки', 'секундачек']
+            };
+            var tmEls = {}, tmLast = {};
+            ['y', 'mo', 'd', 'h', 'mi', 's', 'ms', 'td', 'th', 'tm', 'next'].forEach(function (k) {
+                tmEls[k] = document.getElementById('tm-' + k);
+                tmEls[k + '-l'] = document.getElementById('tm-' + k + '-l');
+            });
+            var tmPage = document.querySelector('.page[data-page="timer"]');
+            var tmMonths = 0, tmTimer = 0;
+
+            function tmSet(k, v) {
+                if (tmLast[k] === v) return;
+                tmLast[k] = v;
+                tmEls[k].textContent = v;
+                if (TM_LBL[k]) tmEls[k + '-l'].textContent = plural(+v, TM_LBL[k][0], TM_LBL[k][1], TM_LBL[k][2]);
+            }
+
+            function tmTick() {
+                var now = Date.now();
+                var rem = Math.max(0, now - TM_START);
+                if (now >= TM_START) {
+                    while (tmAnniv(tmMonths + 1) <= now) tmMonths++;
+                    while (tmMonths > 0 && tmAnniv(tmMonths) > now) tmMonths--;
+                    rem = now - tmAnniv(tmMonths);
+                }
+                tmSet('y', '' + Math.floor(tmMonths / 12));
+                tmSet('mo', '' + (tmMonths % 12));
+                tmSet('d', '' + Math.floor(rem / 86400000));
+                tmSet('h', '' + Math.floor(rem / 3600000) % 24);
+                tmSet('mi', '' + Math.floor(rem / 60000) % 60);
+                tmSet('s', '' + Math.floor(rem / 1000) % 60);
+                var ms = rem % 1000;
+                tmEls.ms.textContent = (ms < 10 ? '00' : ms < 100 ? '0' : '') + ms;
+                var all = Math.max(0, now - TM_START);
+                tmSet('td', Math.floor(all / 86400000).toLocaleString('ru-RU'));
+                tmSet('th', Math.floor(all / 3600000).toLocaleString('ru-RU'));
+                tmSet('tm', Math.floor(all / 60000).toLocaleString('ru-RU'));
+                var nm = tmMonths + 1;
+                var left = Math.ceil((tmAnniv(nm) - now) / 86400000);
+                var what = nm % 12 === 0 ? (nm / 12) + ' ' + plural(nm / 12, 'годик', 'годика', 'годиков') : nm + ' ' + plural(nm, 'месяц', 'месяца', 'месяцев');
+                tmSet('next', left <= 1 ? 'завтра ужэ ' + what + ' вместе!! 🎉' : 'да ' + what + ' асталось ' + left + ' ' + plural(left, 'денёчик', 'денёчка', 'денёчков') + ' 🥰');
+            }
+
+            var FLY = ['люплю тибя', 'ты мая самая', 'скучаю па тибе', 'хочу абнимашку', 'ты самая красивая', 'цмок 💋', 'мая люпимасть', 'ищьо многа многа денёчков', 'ты лутшэ всех', 'навсигда вместе', 'ты мая звёздачька ✨', 'хочу гулять с табой', 'мур мур', 'ты мая радасть', 'каждую секундачку люплю', 'Дашуля 💗'];
+            var tmFly = document.getElementById('tm-fly');
+            var flyTimer = 0, flyLast = -1, flyLane = 0;
+
+            function flySpawn() {
+                if (tmFly.childElementCount >= 7) return;
+                var i;
+                do { i = Math.floor(Math.random() * FLY.length); } while (i === flyLast);
+                flyLast = i;
+                var el = document.createElement('div');
+                el.className = 'fly-phrase';
+                el.textContent = FLY[i];
+                flyLane = (flyLane + 1 + Math.floor(Math.random() * 2)) % 4;
+                el.style.left = (4 + flyLane * 22 + Math.random() * 8) + '%';
+                el.style.fontSize = (1.05 + Math.random() * 0.6).toFixed(2) + 'rem';
+                el.style.setProperty('--r', (Math.random() * 12 - 6).toFixed(1) + 'deg');
+                el.style.setProperty('--sx', (Math.random() * 50 - 25).toFixed(0) + 'px');
+                el.style.setProperty('--o', (0.45 + Math.random() * 0.35).toFixed(2));
+                el.style.animationDuration = (15 + Math.random() * 7).toFixed(1) + 's';
+                el.addEventListener('animationend', function () { el.remove(); });
+                tmFly.appendChild(el);
+            }
+
+            function tmSync() {
+                var on = tmPage.classList.contains('active') && !document.hidden;
+                if (on && !tmTimer) {
+                    tmTick();
+                    tmTimer = setInterval(tmTick, 41);
+                    if (!tmFly.childElementCount) { flySpawn(); setTimeout(flySpawn, 900); }
+                    flyTimer = setInterval(flySpawn, 2600);
+                } else if (!on && tmTimer) {
+                    clearInterval(tmTimer);
+                    tmTimer = 0;
+                    clearInterval(flyTimer);
+                    flyTimer = 0;
+                }
+            }
+            document.addEventListener('visibilitychange', tmSync);
+            tmTick();
 
             var hugHeart = document.getElementById('hug-heart');
             var hugRing = document.getElementById('hug-ring');
